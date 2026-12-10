@@ -6,6 +6,8 @@ import { CAL_MAP } from '#lib/cals.ts';
 import type { PageLoad } from './$types';
 import { createUPClient } from '#lib/api/index.ts';
 
+export const prerender = false;
+
 export const load: PageLoad = async ({ fetch, params, url }) => {
 	const cal = CAL_MAP.find((c) => c.id === params.calId);
 	if (cal == null) {
