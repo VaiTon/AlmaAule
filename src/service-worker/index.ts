@@ -8,7 +8,11 @@ const STORE_NAME = 'responses';
 const DB_VERSION = 2;
 const CACHE_EXPIRATION_MS = 60 * 1000; // 1 minute
 const CACHE_MAX_ENTRIES = 100;
-const precachedFiles = [...assets, ...immutable, ...prerendered].map((asset) => asset.path);
+// Manifest paths are relative to the base path, while requests are matched by pathname.
+// An empty path is the home page.
+const precachedFiles = [...assets, ...immutable, ...prerendered].map(
+	(asset) => new URL(asset.path || './', location.href).pathname
+);
 
 const db = new CacheDB({
 	databaseName: DB_NAME,
