@@ -12,12 +12,9 @@
 
 	import { type Snippet } from 'svelte';
 	import MdiMap from '@iconify-svelte/mdi/map';
-	import VercelAnalytics from '#lib/components/VercelAnalytics.svelte';
 
 	let { children }: { children: Snippet } = $props();
 </script>
-
-<VercelAnalytics />
 
 <svelte:head>
 	<title>AlmaAule</title>
@@ -56,7 +53,7 @@
 				<a
 					href={resolve('/aule')}
 					class="btn btn-secondary rounded-full font-semibold flex items-center justify-center gap-2 shadow-md transition-all px-3 sm:px-5 py-2 text-base sm:text-lg"
-					class:btn-active={page.url.pathname === '/aule'}
+					class:btn-active={page.url.pathname === resolve('/aule')}
 					aria-label="Classrooms"
 				>
 					<span class="w-5 h-5 sm:w-6 sm:h-6 text-inherit flex items-center justify-center">
@@ -68,7 +65,7 @@
 				<a
 					href={resolve('/map')}
 					class="btn btn-secondary rounded-full font-semibold flex items-center justify-center gap-2 shadow-md transition-all px-3 sm:px-5 py-2 text-base sm:text-lg"
-					class:btn-active={page.url.pathname === '/map'}
+					class:btn-active={page.url.pathname === resolve('/map')}
 					aria-label="Map"
 				>
 					<span class="w-5 h-5 sm:w-6 sm:h-6 text-inherit flex items-center justify-center">
