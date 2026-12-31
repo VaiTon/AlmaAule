@@ -113,8 +113,14 @@
 
 		lastInterval = { startDate, endDate }; // Save the interval
 
-		events = (await fetchImpegni(startDate, endDate)) ?? [];
+		const impegni = await fetchImpegni(startDate, endDate);
+		events = impegni ?? [];
 		loadingEvents = false;
+
+		// The status needs the current week, which is the one loaded first: don't request it twice
+		if (startDate.isSame(dayjs().startOf('week')) && endDate.isSame(dayjs().endOf('week'))) {
+			currentWeekEvents = impegni;
+		}
 	}
 
 	async function fetchImpegni(startDate: Dayjs, endDate: Dayjs) {
@@ -180,12 +186,6 @@
 
 	$effect(() => {
 		updateImpegni();
-	});
-
-	$effect(() => {
-		fetchImpegni(dayjs().startOf('week'), dayjs().endOf('week')).then(
-			(impegni) => (currentWeekEvents = impegni)
-		);
 	});
 
 	$effect(() => {
