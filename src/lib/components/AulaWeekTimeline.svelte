@@ -52,11 +52,11 @@
 
 	function goToPrevWeek() {
 		weekStart = weekStart.subtract(1, 'week');
-		onCalendarChange?.(weekStart, weekStart.add(6, 'day'));
+		onCalendarChange?.(weekStart, weekStart.add(6, 'day').endOf('day'));
 	}
 	function goToNextWeek() {
 		weekStart = weekStart.add(1, 'week');
-		onCalendarChange?.(weekStart, weekStart.add(6, 'day'));
+		onCalendarChange?.(weekStart, weekStart.add(6, 'day').endOf('day'));
 	}
 
 	let startHour = $derived.by(() => {
