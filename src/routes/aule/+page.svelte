@@ -128,11 +128,16 @@
 		goto('?' + searchParams.toString(), { replace: true, reset: false });
 	}
 
+	// Drawing thousands of cards is slow on phones, so they are shown in pages
+	const PAGE_SIZE = 100;
+	let limit = $state(PAGE_SIZE);
+
 	let debouncedQuery: string = $state('');
 	$effect(() => {
 		const query = rawQuery.trim();
 		const timeout = setTimeout(() => {
 			debouncedQuery = query;
+			limit = PAGE_SIZE;
 			updateQuerySearch(query);
 		}, 200);
 		return () => clearTimeout(timeout);
@@ -158,6 +163,7 @@
 {:then aule}
 	{const fuse = $derived(createFuseIndex(aule))}
 	{const showedResults = $derived(fuseSearch(fuse, aule, debouncedQuery))}
+	{const visibleResults = $derived(showedResults.slice(0, limit))}
 
 	<label for="search" class="sr-only">Search classroom</label>
 	<input
@@ -170,7 +176,7 @@
 	/>
 
 	<div class="mb-4 text-sm text-base-content/70">
-		Showing {showedResults.length} of {aule.length} classrooms.
+		Showing {visibleResults.length} of {showedResults.length} classrooms.
 	</div>
 
 	{#snippet highlighted(text: string, key: string, matches: readonly FuseResultMatch[] | undefined)}
@@ -184,11 +190,15 @@
 	{/snippet}
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-		{#each showedResults as { item: aula, matches } (aula.id)}
+		{#each visibleResults as { item: aula, matches }, i (aula.id)}
 			{const edificio = $derived(aula.relazioneEdificio)}
 			<a
 				href={resolve('/cal/[calId]/[aulaId]', { calId: aula.calId, aulaId: aula.id })}
-				class="card bg-base-100 cursor-pointer border border-base-300 transition-colors duration-200 hover:border-base-content/20 hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+				class={[
+					'card bg-base-100 cursor-pointer border border-base-300 transition-colors duration-200 hover:border-base-content/20 hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+					// Skip rendering the cards below the first screen until they are scrolled near
+					i >= 24 && '[contain-intrinsic-size:auto_8rem] [content-visibility:auto]'
+				]}
 				aria-label={`Go to details for ${edificio.plesso} - ${aula.descrizione}`}
 			>
 				<div class="card-body p-4">
@@ -228,6 +238,11 @@
 			</a>
 		{/each}
 	</div>
+	{#if visibleResults.length < showedResults.length}
+		<button class="btn btn-outline mx-auto mt-4 flex" onclick={() => (limit += PAGE_SIZE)}>
+			Show more
+		</button>
+	{/if}
 	{#if showedResults.length === 0}
 		<div class="alert alert-info mt-4">No results found.</div>
 	{/if}
