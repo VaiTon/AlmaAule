@@ -203,7 +203,7 @@
 
 			<!-- Render events for this classroom -->
 			{#each weekEvents as event (event.start.valueOf() + event.title)}
-				{@const startDayIdx = weekDaysArr.findIndex((day) => isSameDate(event.start, day))}
+				{const startDayIdx = $derived(weekDaysArr.findIndex((day) => isSameDate(event.start, day)))}
 				{#if startDayIdx >= 0}
 					<button
 						class="absolute rounded shadow px-2 text-xs font-semibold overflow-auto wrap-break-word cursor-pointer mx-1 my-1 {getEventColor(

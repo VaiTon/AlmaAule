@@ -139,8 +139,8 @@
 </script>
 
 {#snippet roomCard(eventsMap: Map<string, TimelineEvent[]>, resource: Resource)}
-	{@const currentActivity = getCurrentActivity(eventsMap, resource.id, currentTime)}
-	{@const nextActivity = getNextActivity(eventsMap, resource.id, currentTime)}
+	{const currentActivity = $derived(getCurrentActivity(eventsMap, resource.id, currentTime))}
+	{const nextActivity = $derived(getNextActivity(eventsMap, resource.id, currentTime))}
 	<a
 		href={resolve('/cal/[calId]/[aulaId]', {
 			calId: page.params.calId!,
@@ -217,8 +217,8 @@
 		<div class="loading loading-spinner text-primary"></div>
 	</div>
 {:then events}
-	{@const filteredResources = resources.filter(
-		(r) => !showVacantOnly || !getCurrentActivity(events, r.id, currentTime)
+	{const filteredResources = $derived(
+		resources.filter((r) => !showVacantOnly || !getCurrentActivity(events, r.id, currentTime))
 	)}
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 		{#each filteredResources as resource (resource.id)}

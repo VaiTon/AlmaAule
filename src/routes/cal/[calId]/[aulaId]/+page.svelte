@@ -297,7 +297,7 @@
 	{#if (aula.serviziAula?.length ?? 0) > 0}
 		<div class="flex flex-wrap gap-2 my-4">
 			{#each aula.serviziAula! as servizio, i (`${servizio._id}-${servizio.codice}-${i}`)}
-				{@const Icon = iconMap[servizio.codice.toLowerCase()] || MdiInformationOutline}
+				{const Icon = $derived(iconMap[servizio.codice.toLowerCase()] || MdiInformationOutline)}
 				<div class="badge badge-outline badge-info gap-1 p-3">
 					<Icon class="w-4 h-4" />
 					{servizio.descrizione}

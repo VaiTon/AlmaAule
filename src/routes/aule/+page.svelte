@@ -156,8 +156,8 @@
 		{/each}
 	</div>
 {:then aule}
-	{@const fuse = createFuseIndex(aule)}
-	{@const showedResults = fuseSearch(fuse, aule, debouncedQuery)}
+	{const fuse = $derived(createFuseIndex(aule))}
+	{const showedResults = $derived(fuseSearch(fuse, aule, debouncedQuery))}
 
 	<label for="search" class="sr-only">Search classroom</label>
 	<input
@@ -185,7 +185,7 @@
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 		{#each showedResults as { item: aula, matches } (aula.id)}
-			{@const edificio = aula.relazioneEdificio}
+			{const edificio = $derived(aula.relazioneEdificio)}
 			<a
 				href={resolve('/cal/[calId]/[aulaId]', { calId: aula.calId, aulaId: aula.id })}
 				class="card bg-base-100 cursor-pointer border border-base-300 transition-colors duration-200 hover:border-base-content/20 hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
