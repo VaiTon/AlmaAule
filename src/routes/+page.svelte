@@ -51,9 +51,9 @@
 		</div>
 	</div>
 	<p>
-		AlmaAule is open source and available on <a href="https://github.com/VaiTon/uniboaule/"
-			>GitHub</a
-		>. Feel free to contribute or use it as a base for your own project!
+		AlmaAule is open source and available on <a href="https://github.com/VaiTon/uniboaule/">
+			GitHub
+		</a>. Feel free to contribute or use it as a base for your own project!
 	</p>
 	<hr />
 </div>
