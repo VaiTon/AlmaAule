@@ -2,6 +2,7 @@ import { dev, version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { self } from '$app/service-worker';
 import { CacheDB } from './cache-db';
+import { API_URL } from '../lib/api/app.ts';
 
 const DB_NAME = 'api-cache-db';
 const STORE_NAME = 'responses';
@@ -22,7 +23,6 @@ const db = new CacheDB({
 	maxEntries: CACHE_MAX_ENTRIES,
 	debug: dev
 });
-const API_BASE_URL = 'https://apache.prod.up.cineca.it/api';
 
 self.addEventListener('install', (event: ExtendableEvent) => {
 	event.waitUntil(
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event: FetchEvent) => {
 	const url = new URL(event.request.url);
 
 	// Intercept POST requests to the University Planner API
-	if (event.request.method === 'POST' && url.href.startsWith(API_BASE_URL)) {
+	if (event.request.method === 'POST' && url.href.startsWith(API_URL)) {
 		event.respondWith(handleApiRequest(event.request));
 		return;
 	}
