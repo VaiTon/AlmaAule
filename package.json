@@ -58,6 +58,6 @@
 		"fuse.js": "^7.5.0",
 		"leaflet-gesture-handling": "^1.2.2",
 		"leaflet.locatecontrol": "^0.91.0",
-		"leaflet.markercluster": "^1.5.3"
+		"leaflet.markercluster": "^2.0.0"
 	}
 }
