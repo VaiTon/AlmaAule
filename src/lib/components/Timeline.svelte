@@ -146,7 +146,7 @@
 <!-- Mobile List View -->
 <div class="md:hidden space-y-4">
 	{#each sortedResources as resource (resource.id)}
-		{@const resourceEvents = eventsByResource[resource.id] || []}
+		{const resourceEvents = $derived(eventsByResource[resource.id] || [])}
 		{#if resourceEvents.length > 0 || true}
 			<div class="bg-base-100 rounded-lg shadow border border-base-300 overflow-hidden">
 				<a
@@ -158,12 +158,12 @@
 				{#if resourceEvents.length > 0}
 					<div class="divide-y divide-base-300">
 						{#each resourceEvents.sort((a, b) => a.start.getTime() - b.start.getTime()) as event (event.start + event.title)}
-							{@const isNow = currentTime >= event.start && currentTime <= event.end}
+							{const isNow = $derived(currentTime >= event.start && currentTime <= event.end)}
 							<button
-								class="w-full text-left px-4 py-3 hover:bg-base-200 transition"
-								class:bg-red-50={isNow}
-								class:border-l-4={isNow}
-								class:border-red-600={isNow}
+								class={[
+									'w-full text-left px-4 py-3 hover:bg-base-200 transition',
+									{ 'bg-red-50': isNow, 'border-l-4': isNow, 'border-red-600': isNow }
+								]}
 								onclick={() => onEventClick?.(event.impegno)}
 							>
 								<div class="flex items-start justify-between gap-2">
