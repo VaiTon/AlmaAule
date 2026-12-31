@@ -287,9 +287,6 @@ importers:
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
-      postcss:
-        specifier: ^8.5.35
-        version: 8.5.35
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
