@@ -45,7 +45,6 @@
 		"postcss": "^8.5.35",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
-		"sass": "^1.107.0",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"tailwindcss": "^4.3.5",
