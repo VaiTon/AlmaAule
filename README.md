@@ -13,8 +13,7 @@ With AlmaAule, you can search for rooms, view their schedules, and see their cur
 
 ## Live deployments
 
-- https://uniboaule.vercel.app/
-- https://uniboaule.pages.dev/
+- https://almaaule.vaiton.eu/
 
 ## Screenshots
 
@@ -65,7 +64,7 @@ pnpm lint
 
 ## Contributing
 
-Contributions are welcome! Feel free to open issues or submit pull requests on [GitHub](https://github.com/VaiTon/uniboaule).
+Contributions are welcome! Feel free to open issues or submit pull requests on [GitHub](https://github.com/VaiTon/AlmaAule).
 
 ## License
 
