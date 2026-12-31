@@ -11,3 +11,13 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+
+  # Dependabot also updates .github/workflows/actions.lock
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      actions:
+        patterns:
+          - '*'
