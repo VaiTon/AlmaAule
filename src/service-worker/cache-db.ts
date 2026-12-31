@@ -2,7 +2,6 @@ export interface CacheDBOptions {
 	databaseName: string;
 	storeName: string;
 	databaseVersion: number;
-	expirationMs: number;
 	maxEntries: number;
 	debug: boolean;
 }
@@ -107,7 +106,7 @@ export class CacheDB {
 		};
 	}
 
-	async get(key: string): Promise<CacheRecord | undefined> {
+	async get(key: string, expirationMs: number): Promise<CacheRecord | undefined> {
 		const db = await this.getDB();
 		return new Promise((resolve, reject) => {
 			const transaction = db.transaction(this.options.storeName, 'readwrite');
@@ -119,7 +118,7 @@ export class CacheDB {
 				const cached = request.result as CacheRecord | undefined;
 				if (!cached) return;
 
-				if (Date.now() - cached.timestamp < this.options.expirationMs) {
+				if (Date.now() - cached.timestamp < expirationMs) {
 					cached.lastAccessed = nextAccessTime();
 					store.put(cached, key);
 					result = cached;
