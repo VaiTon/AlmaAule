@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import dayjs from '#lib/dayjs.ts';
-import { getActualImpegniAule } from './impegni';
+import { getActualImpegniAule, getRoomStatus } from './impegni';
 import type { Aula, Impegno } from './api';
 
 describe('getActualImpegniAule', () => {
@@ -107,5 +107,29 @@ describe('getActualImpegniAule', () => {
 			{ aula: mockAula1, impegno: sharedImpegno },
 			{ aula: mockAula2, impegno: sharedImpegno }
 		]);
+	});
+});
+
+describe('getRoomStatus', () => {
+	const impegno = (dataInizio: string, dataFine: string) => ({ dataInizio, dataFine }) as Impegno;
+
+	const morning = impegno('2024-03-10T09:00:00Z', '2024-03-10T11:00:00Z');
+	const afternoon = impegno('2024-03-10T14:00:00Z', '2024-03-10T16:00:00Z');
+	const evening = impegno('2024-03-10T18:00:00Z', '2024-03-10T19:00:00Z');
+	const impegni = [evening, morning, afternoon];
+
+	it('returns the ongoing event and the first one after it', () => {
+		const status = getRoomStatus(impegni, new Date('2024-03-10T10:00:00Z'));
+		expect(status).toEqual({ current: morning, next: afternoon });
+	});
+
+	it('is free from the moment an event ends', () => {
+		const status = getRoomStatus(impegni, new Date('2024-03-10T11:00:00Z'));
+		expect(status).toEqual({ current: undefined, next: afternoon });
+	});
+
+	it('is occupied from the moment an event starts', () => {
+		const status = getRoomStatus(impegni, new Date('2024-03-10T14:00:00Z'));
+		expect(status).toEqual({ current: afternoon, next: evening });
 	});
 });

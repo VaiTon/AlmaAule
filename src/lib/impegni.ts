@@ -24,3 +24,15 @@ function getImpegnoAula(impegni: Impegno[], aula: Aula, timeMs: number): Impegno
 			new Date(impegno.dataFine).getTime() > timeMs
 	);
 }
+
+/** The event going on at the given time and the first one starting after it, in one classroom. */
+export function getRoomStatus(impegni: Impegno[], time: Date) {
+	const timeMs = time.getTime();
+	const start = (impegno: Impegno) => new Date(impegno.dataInizio).getTime();
+	const end = (impegno: Impegno) => new Date(impegno.dataFine).getTime();
+
+	return {
+		current: impegni.find((i) => start(i) <= timeMs && end(i) > timeMs),
+		next: impegni.filter((i) => start(i) > timeMs).sort((a, b) => start(a) - start(b))[0]
+	};
+}

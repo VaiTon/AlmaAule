@@ -29,6 +29,7 @@
 	import MdiBookOpenVariant from '@iconify-svelte/mdi/book-open-variant';
 	import MdiInformationOutline from '@iconify-svelte/mdi/information-outline';
 	import { favorites } from '#lib/states/favorites.svelte.ts';
+	import { getRoomStatus } from '#lib/impegni.ts';
 
 	let { data }: { data: PageData } = $props();
 	let { aula } = $derived(data);
@@ -54,19 +55,15 @@
 
 	let eventModal: EventModal | undefined = $state(undefined);
 
-	let nowEvent = $derived.by(() => {
-		const now = dayjs();
+	// The status is about the present, so it has its own events:
+	// the ones in `events` follow the week shown in the timeline
+	let currentWeekEvents = $state<Impegno[]>();
+	let now = $state(new Date());
+	let status = $derived(currentWeekEvents && getRoomStatus(currentWeekEvents, now));
 
-		return events.find((e) => {
-			return now.isAfter(e.dataInizio) && now.isBefore(e.dataFine);
-		});
-	});
-
-	let nextEvent = $derived.by(() => {
-		const now = dayjs();
-		return events
-			.filter((e) => dayjs(e.dataInizio).isAfter(now))
-			.sort((a, b) => dayjs(a.dataInizio).diff(dayjs(b.dataInizio)))[0];
+	onMount(() => {
+		const interval = setInterval(() => (now = new Date()), 60000);
+		return () => clearInterval(interval);
 	});
 
 	let shareCopied = $state(false);
@@ -114,28 +111,28 @@
 		events = []; // Clear current events
 		await tick(); // Wait for DOM update
 
-		const client = createUPClient(fetch);
-
 		lastInterval = { startDate, endDate }; // Save the interval
 
-		const unfilteredEvents = await client.getImpegni(page.params.calId!, {
+		events = (await fetchImpegni(startDate, endDate)) ?? [];
+		loadingEvents = false;
+	}
+
+	async function fetchImpegni(startDate: Dayjs, endDate: Dayjs) {
+		const client = createUPClient(fetch);
+		const impegni = await client.getImpegni(page.params.calId!, {
 			dataInizio: startDate,
 			dataFine: endDate,
 			idAule: [aula.id]
 		});
 
-		if ('error' in unfilteredEvents) {
-			console.error('Error fetching events:', unfilteredEvents.error);
-			loadingEvents = false;
+		if ('error' in impegni) {
+			console.error('Error fetching events:', impegni.error);
 			return;
 		}
 
-		const filteredEvents = unfilteredEvents.filter((impegno: Impegno) =>
+		return impegni.filter((impegno: Impegno) =>
 			impegno.risorse.some((risorsa) => 'aulaId' in risorsa && risorsa.aulaId === aula.id)
 		);
-
-		events = filteredEvents;
-		loadingEvents = false;
 	}
 
 	async function setupMap() {
@@ -183,6 +180,12 @@
 
 	$effect(() => {
 		updateImpegni();
+	});
+
+	$effect(() => {
+		fetchImpegni(dayjs().startOf('week'), dayjs().endOf('week')).then(
+			(impegni) => (currentWeekEvents = impegni)
+		);
 	});
 
 	$effect(() => {
@@ -306,31 +309,33 @@
 		</div>
 	{/if}
 
-	<div
-		class={[
-			'flex items-center gap-2 my-4 border  rounded-lg px-4 py-2',
-			nowEvent != null ? 'border-error bg-error/10' : 'border-success bg-success/10'
-		]}
-		role="alert"
-	>
-		{#if nowEvent != null}
-			<span class="font-bold text-error">Occupied</span>
-			<span class="text-sm sm:text-base">
-				<strong>{nowEvent.nome}</strong>
-				until {dayjs(nowEvent.dataFine).format('LT')}
-			</span>
-		{:else}
-			<span class="font-bold text-success">Vacant</span>
-			<span class="text-sm sm:text-base">
-				{#if nextEvent}
-					Free until <strong>{dayjs(nextEvent.dataInizio).format('LT')}</strong>
-					({nextEvent.nome})
-				{:else}
-					The classroom is currently free.
-				{/if}
-			</span>
-		{/if}
-	</div>
+	{#if status}
+		<div
+			class={[
+				'flex items-center gap-2 my-4 border  rounded-lg px-4 py-2',
+				status.current != null ? 'border-error bg-error/10' : 'border-success bg-success/10'
+			]}
+			role="alert"
+		>
+			{#if status.current != null}
+				<span class="font-bold text-error">Occupied</span>
+				<span class="text-sm sm:text-base">
+					<strong>{status.current.nome}</strong>
+					until {dayjs(status.current.dataFine).format('LT')}
+				</span>
+			{:else}
+				<span class="font-bold text-success">Vacant</span>
+				<span class="text-sm sm:text-base">
+					{#if status.next}
+						Free until <strong>{dayjs(status.next.dataInizio).format('LT')}</strong>
+						({status.next.nome})
+					{:else}
+						The classroom is currently free.
+					{/if}
+				</span>
+			{/if}
+		</div>
+	{/if}
 
 	<details class="collapse bg-base-300 text-base-content collapse-arrow mb-4">
 		<summary class="collapse-title card-title text-xl font-bold">
