@@ -7,8 +7,11 @@ import { API_URL } from '../lib/api/app.ts';
 const DB_NAME = 'api-cache-db';
 const STORE_NAME = 'responses';
 const DB_VERSION = 2;
-const CACHE_EXPIRATION_MS = 60 * 1000; // 1 minute
-const CACHE_MAX_ENTRIES = 100;
+// Classroom lists rarely change, while bookings must stay fresh
+const CLASSROOMS_EXPIRATION_MS = 6 * 60 * 60 * 1000; // 6 hours
+const EVENTS_EXPIRATION_MS = 60 * 1000; // 1 minute
+// Opening the classroom list or the map alone takes one entry for each of the ~50 calendars
+const CACHE_MAX_ENTRIES = 200;
 // Manifest paths are relative to the base path, while requests are matched by pathname.
 // An empty path is the home page.
 const precachedFiles = [...assets, ...immutable, ...prerendered].map(
@@ -19,7 +22,6 @@ const db = new CacheDB({
 	databaseName: DB_NAME,
 	storeName: STORE_NAME,
 	databaseVersion: DB_VERSION,
-	expirationMs: CACHE_EXPIRATION_MS,
 	maxEntries: CACHE_MAX_ENTRIES,
 	debug: dev
 });
@@ -64,9 +66,12 @@ async function handleApiRequest(request: Request): Promise<Response> {
 	const clonedRequest = request.clone();
 	const body = await clonedRequest.text();
 	const cacheKey = `${request.url}|${body}`;
+	const expirationMs = request.url.includes('/Aule/')
+		? CLASSROOMS_EXPIRATION_MS
+		: EVENTS_EXPIRATION_MS;
 
 	try {
-		const cached = await db.get(cacheKey);
+		const cached = await db.get(cacheKey, expirationMs);
 		if (cached) {
 			const headers = new Headers(cached.headers);
 			headers.set('X-From-Service-Worker', 'true');
