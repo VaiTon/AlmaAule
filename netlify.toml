@@ -1,0 +1,19 @@
+[build]
+command = "pnpm build"
+publish = "build"
+
+[build.environment]
+NODE_VERSION = "22"
+
+# Serve the app for the routes that are not prerendered, with a 200 instead of a 404
+[[redirects]]
+from = "/*"
+to = "/404.html"
+status = 200
+
+# These files have a hash in their name, so they never change
+[[headers]]
+for = "/_app/immutable/*"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
