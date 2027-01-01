@@ -40,7 +40,7 @@
 
 	<div class="alert alert-warning alert-outline">
 		<span class="text-xl">⚠️</span>
-		<div>
+		<div class="text-base-content">
 			<div>
 				<strong>Disclaimer:</strong>
 			</div>

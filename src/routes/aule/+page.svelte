@@ -198,9 +198,7 @@
 					'card bg-base-100 cursor-pointer border border-base-300 transition-colors duration-200 hover:border-base-content/20 hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 					// Skip rendering the cards below the first screen until they are scrolled near
 					i >= 24 && '[contain-intrinsic-size:auto_8rem] [content-visibility:auto]'
-				]}
-				aria-label={`Go to details for ${edificio.plesso} - ${aula.descrizione}`}
-			>
+				]}			>
 				<div class="card-body p-4">
 					<h2 class="card-title text-lg">
 						<span>
