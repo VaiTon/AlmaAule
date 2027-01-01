@@ -1,21 +1,9 @@
 import { createUPClient, type Edificio } from '#lib/api/index.ts';
-import { CAL_MAP } from '#lib/cals.ts';
+import { getAllAule } from '#lib/aule.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch }) => {
-	const calendars = CAL_MAP;
-	const client = createUPClient(fetch);
-
-	const aulePromises = calendars.map(async (cal) => {
-		const aule = await client.getAule(cal.id);
-		if ('error' in aule) {
-			return [];
-		}
-		return aule;
-	});
-
-	const edifici: Promise<Edificio[]> = Promise.all(aulePromises).then((it) => {
-		const allAule = it.flat();
+	const edifici: Promise<Edificio[]> = getAllAule(createUPClient(fetch)).then((allAule) => {
 		const edificiMap = new Map<string, Edificio>();
 
 		for (const aula of allAule) {

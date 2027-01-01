@@ -3,6 +3,7 @@
 	import type { EventHandler } from 'svelte/elements';
 
 	import dayjs from '#lib/dayjs.ts';
+	import { getEventTitle } from '#lib/impegni.ts';
 
 	let dialogEl: HTMLDialogElement | null = $state(null);
 	let event: Impegno | null = $state(null);
@@ -72,7 +73,7 @@
 				</span>
 				<div class="flex flex-col flex-1 min-w-0">
 					<h2 class="text-2xl font-bold wrap-break-word">
-						{event?.nome ?? event.causaleIndisponibilita ?? 'Unknown Event'}
+						{getEventTitle(event)}
 					</h2>
 					{#if event?.evento?.tipoAttivita?.descrizione}
 						<span class="text-base text-gray-500">{event.evento.tipoAttivita.descrizione}</span>

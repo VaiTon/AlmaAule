@@ -36,3 +36,8 @@ export function getRoomStatus(impegni: Impegno[], time: Date) {
 		next: impegni.filter((i) => start(i) > timeMs).sort((a, b) => start(a) - start(b))[0]
 	};
 }
+
+/** The name of an event, or why the classroom is unavailable. */
+export function getEventTitle(impegno: Impegno) {
+	return impegno.nome || impegno.causaleIndisponibilita || 'Unknown Event';
+}
