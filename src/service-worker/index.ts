@@ -11,9 +11,10 @@ const CACHE_EXPIRATION_MS = 60 * 1000; // 1 minute
 const CACHE_MAX_ENTRIES = 100;
 // Manifest paths are relative to the base path, while requests are matched by pathname.
 // An empty path is the home page.
-const precachedFiles = [...assets, ...immutable, ...prerendered].map(
-	(asset) => new URL(asset.path || './', location.href).pathname
-);
+const precachedFiles = [...assets, ...immutable, ...prerendered]
+	// The hero image is only used by link previews, never by the app
+	.filter((asset) => !asset.path.endsWith('hero_1024.png'))
+	.map((asset) => new URL(asset.path || './', location.href).pathname);
 
 const db = new CacheDB({
 	databaseName: DB_NAME,
